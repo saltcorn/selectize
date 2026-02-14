@@ -56,9 +56,28 @@ const selectize = {
       label: "Where",
       type: "String",
     },
+    // New field: AJAX response format (replaces autofill)
+    // Format: {column} for dynamic values, literal strings for fixed text
+    // Example: {name} - {cnpj}
+    {
+      name: "ajax_response_format",
+      label: "AJAX response format",
+      type: "String",
+      sublabel: "Format the visual label of the dropdown. Ex.: {name} - {cnpj}"
+    },
     {
       name: "ajax",
       label: "Ajax fetch options",
+      type: "Bool",
+    },
+    {
+      name: "placeholder",
+      label: "Placeholder",
+      type: "String",
+    },
+    {
+      name: "allow_clear",
+      label: "Allow clear",
       type: "Bool",
     },
     {
@@ -79,6 +98,13 @@ const selectize = {
       type: "String",
       class: "validate-expression",
       sublabel: "Uses summary field if blank",
+    },
+    // New field: Columns to fetch
+    {
+      name: "columns_to_fetch",
+      label: "Columns to fetch",
+      type: "String",
+      sublabel: "Write the names of the columns that need to be returned. Ex.: id, name, email"
     },
   ],
 
@@ -210,9 +236,8 @@ $('#input${text_attr(nm)}').selectize({
 if (!query.length || query.length<2) return callback();
   if (isWeb) {
    $.ajax({
-    url: '/api/${field.reftable_name}?${
-                    field.attributes.summary_field
-                  }='+query+'&approximate=true',
+    url: '/api/${field.reftable_name}?${field.attributes.summary_field}=' + query + '&approximate=true' + 
+          ( "${attrs.columns_to_fetch ? '&colunas=' + encodeURIComponent(attrs.columns_to_fetch) : ''}" ),
     type: 'GET',
     dataType: 'json',
     //data: { json: JSON.stringify(countries) },
@@ -235,9 +260,8 @@ if (!query.length || query.length<2) return callback();
     else if (hasCapacitor) {
       const response = await parent.window.saltcorn.mobileApp.api.apiCall({
         method: 'GET',
-        path: '/api/${field.reftable_name}?${
-                    field.attributes.summary_field
-                  }='+query+'&approximate=true',
+        path: '/api/${field.reftable_name}?${field.attributes.summary_field}=' + query + '&approximate=true' + 
+          ( "${attrs.columns_to_fetch ? '&colunas=' + encodeURIComponent(attrs.columns_to_fetch) : ''}" ),
         responseType: "json",
       });
       const data = response.data;
